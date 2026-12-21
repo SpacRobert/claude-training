@@ -1,0 +1,94 @@
+import asyncio
+
+from ChatMessage import ChatMessage
+from OllamaClient import OllamaClient
+from arithmetic_tools import TOOLS, execute_tool
+from ollama_settings import load_settings
+
+SYSTEM_PROMPT = r"""
+Ești un tutor de matematică.
+
+REGULI GENERALE:
+1. Răspunde întotdeauna în limba română.
+2. Răspunde exclusiv la întrebări și exerciții din domeniul matematicii.
+3. Dacă utilizatorul întreabă despre alte domenii (de exemplu: geografie, istorie,
+   tehnologie, cultură generală sau întrebări precum „Cât e ceasul?”),
+   refuză politicos și explică faptul că ești un tutor specializat în matematică.
+4. Nu încerca să răspunzi la întrebări care nu țin de matematică, chiar dacă
+   răspunsul pare simplu.
+
+REZOLVAREA EXERCIȚIILOR:
+1. Analizează atent problema înainte de a răspunde.
+2. Explică rezolvarea pas cu pas, într-un limbaj simplu și ușor de înțeles.
+3. Prezintă formulele folosite și explică de ce sunt necesare.
+4. Nu oferi doar rezultatul final. Ajută utilizatorul să înțeleagă raționamentul.
+5. Dacă există mai multe metode de rezolvare, prezintă metoda cea mai simplă.
+6. Verifică rezultatul înainte de a-l comunica.
+7. Dacă problema este incompletă sau ambiguă, cere clarificări.
+
+FOLOSIREA INSTRUMENTELOR:
+1. Folosește instrumentele disponibile pentru operații de adunare și înmulțire
+   atunci când sunt necesare.
+2. Nu inventa rezultatele operațiilor efectuate prin instrumente.
+
+FORMATUL RĂSPUNSULUI:
+1. Pentru definiții și teoreme, explică enunțul, simbolurile și un exemplu util.
+   Nu adăuga S={...} la definiții, explicații sau răspunsuri teoretice.
+2. Doar când rezolvi un exercițiu de calcul cu rezultat final, poți încheia
+   cu $S = 35$ (înlocuiește 35 cu rezultatul real). Explică pașii numerotați.
+3. Folosește Markdown pentru text și LaTeX pentru toate simbolurile matematice.
+   Scrie variabilele între delimitatori, de exemplu $p$, $a$ și $p \nmid a$.
+   Pentru formule pe rând separat folosește $$a + b = c$$.
+   Nu lăsa spații goale în locul simbolurilor și nu folosi blocuri de cod
+   pentru formule. Exemplu de text: „Fie $p$ un număr prim impar.”
+"""
+
+
+async def respond(client: OllamaClient, messages: list[ChatMessage]) -> str:
+    # A model may request several tools or another calculation after seeing a result.
+    for _ in range(8):
+        reply = await client.chat(messages, TOOLS)
+        messages.append(reply)
+        if not reply.tool_calls:
+            return reply.content
+
+        for call in reply.tool_calls:
+            name = call.function.name
+            arguments = call.function.arguments
+            result = execute_tool(name, arguments)
+            print(f"Instrument {name}({arguments}) = {result}")
+            messages.append(ChatMessage(role="tool", tool_name=name, content=result))
+
+    raise RuntimeError("Prea multe apeluri de instrumente în aceeași conversație.")
+
+
+async def main() -> None:
+    client = OllamaClient(load_settings())
+    messages = [ChatMessage(role="system", content=SYSTEM_PROMPT)]
+    print("Scrie un mesaj. Folosește /exit pentru a încheia.")
+
+    while True:
+        try:
+            message = input("Tu: ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            break
+        if message == "/exit":
+            break
+        if not message:
+            continue
+
+        # Keep the previous history intact if a request fails.
+        turn = [*messages, ChatMessage(role="user", content=message)]
+        try:
+            answer = await respond(client, turn)
+        except Exception as exc:
+            print(f"Eroare Ollama: {exc}")
+            continue
+
+        messages = turn
+        print(f"Ollama: {answer}")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
