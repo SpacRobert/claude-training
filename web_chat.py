@@ -27,6 +27,10 @@ class Handler(BaseHTTPRequestHandler):
     def send_json(self, status: int, data: dict) -> None:
         self.send_data(status, json.dumps(data, ensure_ascii=False).encode(), "application/json; charset=utf-8")
 
+    def send_event(self, event: dict) -> None:
+        self.wfile.write(json.dumps(event, ensure_ascii=False).encode() + b"\n")
+        self.wfile.flush()
+
     def do_GET(self) -> None:
         asset = ASSETS.get(self.path)
         if not asset:
@@ -53,17 +57,34 @@ class Handler(BaseHTTPRequestHandler):
                 *history,
                 ChatMessage(role="user", content=message),
             ]
-            answer = asyncio.run(respond(OllamaClient(load_settings()), messages))
         except (ValueError, KeyError, TypeError) as exc:
             self.send_json(400, {"error": str(exc)})
             return
-        except Exception as exc:
-            self.send_json(502, {"error": str(exc)})
+
+        self.send_response(200)
+        self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("Connection", "close")
+        self.end_headers()
+        self.close_connection = True
+
+        async def emit(event: dict) -> None:
+            self.send_event(event)
+
+        try:
+            answer = asyncio.run(respond(OllamaClient(load_settings()), messages, emit))
+            self.send_event({
+                "type": "done",
+                "answer": answer,
+                "history": [item.model_dump(exclude_none=True) for item in messages[1:]],
+            })
+        except (BrokenPipeError, ConnectionResetError):
             return
-        self.send_json(200, {
-            "answer": answer,
-            "history": [item.model_dump(exclude_none=True) for item in messages[1:]],
-        })
+        except Exception as exc:
+            try:
+                self.send_event({"type": "error", "error": str(exc)})
+            except (BrokenPipeError, ConnectionResetError):
+                pass
 
 
 if __name__ == "__main__":

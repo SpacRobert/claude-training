@@ -77,6 +77,25 @@ function setBusy(value) {
   reset.disabled = value;
 }
 
+async function readEvents(response, handle) {
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  while (true) {
+    const { value, done } = await reader.read();
+    buffer += decoder.decode(value, { stream: !done });
+    const lines = buffer.split('\n');
+    buffer = lines.pop();
+    for (const line of lines) {
+      if (line.trim()) await handle(JSON.parse(line));
+    }
+    if (done) {
+      if (buffer.trim()) await handle(JSON.parse(buffer));
+      break;
+    }
+  }
+}
+
 form.addEventListener('submit', async event => {
   event.preventDefault();
   const message = input.value.trim();
@@ -84,24 +103,74 @@ form.addEventListener('submit', async event => {
   setBusy(true);
   input.value = '';
   await bubble('user', message);
-  const pending = document.createElement('div');
-  pending.className = 'welcome';
-  pending.textContent = 'Ollama răspunde…';
-  chat.append(pending);
+  const live = document.createElement('article');
+  live.className = 'bubble assistant';
+  const status = document.createElement('div');
+  status.className = 'label';
+  status.textContent = 'Ollama se pregătește…';
+  const progress = document.createElement('details');
+  progress.hidden = true;
+  const heading = document.createElement('summary');
+  heading.textContent = 'Activitate';
+  const activity = document.createElement('pre');
+  progress.append(heading, activity);
+  const draft = document.createElement('div');
+  draft.className = 'body live-draft';
+  live.append(status, progress, draft);
+  chat.append(live);
+  let finished = false;
+  let text = '';
   try {
     const response = await fetch('/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ message, history })
     });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'Cerere eșuată.');
-    history = data.history;
-    pending.remove();
-    await bubble('assistant', data.answer);
+    if (!response.ok) {
+      const data = await response.json();
+      throw new Error(data.error || 'Cerere eșuată.');
+    }
+    await readEvents(response, async item => {
+      if (item.type === 'generating') {
+        status.textContent = 'Ollama generează…';
+        text = '';
+        draft.textContent = '';
+      } else if (item.type === 'thinking') {
+        progress.hidden = false;
+        activity.textContent += item.text;
+        status.textContent = 'Ollama procesează…';
+      } else if (item.type === 'content') {
+        text += item.text;
+        draft.textContent = text;
+        status.textContent = 'Ollama răspunde…';
+      } else if (item.type === 'tool_start') {
+        progress.hidden = false;
+        activity.textContent += '\nApel ' + item.name + '(' + JSON.stringify(item.arguments) + ')\n';
+        status.textContent = 'Se execută ' + item.name + '…';
+      } else if (item.type === 'tool_result') {
+        activity.textContent += 'Rezultat ' + item.name + ' = ' + item.result + '\n';
+      } else if (item.type === 'error') {
+        throw new Error(item.error);
+      } else if (item.type === 'done') {
+        finished = true;
+        history = item.history;
+        status.textContent = 'Ollama';
+        draft.classList.remove('live-draft');
+        await renderMarkdown(draft, item.answer);
+        const source = document.createElement('details');
+        const summary = document.createElement('summary');
+        summary.textContent = 'Vezi textul original';
+        const raw = document.createElement('pre');
+        raw.textContent = item.answer;
+        source.append(summary, raw);
+        live.append(source);
+      }
+      chat.scrollTop = chat.scrollHeight;
+    });
+    if (!finished) throw new Error('Fluxul s-a întrerupt înainte de răspunsul final.');
   } catch (error) {
-    pending.remove();
-    await bubble('assistant', 'Eroare: ' + error.message);
+    status.textContent = 'Eroare';
+    draft.textContent = error.message;
   } finally {
     setBusy(false);
     input.focus();

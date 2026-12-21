@@ -9,8 +9,10 @@ header p, small { color: #a4b2c7; margin: 0; }
 .bubble { padding: 14px 18px; border-radius: 16px; max-width: 92%; overflow-wrap: anywhere; min-width: 0; }
 .user { align-self: flex-end; background: #234b80; white-space: pre-wrap; }
 .assistant { align-self: flex-start; background: #1d2738; }
+.live-draft { white-space: pre-wrap; }
 details { margin-top: 8px; }
 summary { cursor: pointer; color: #a4b2c7; font-size: .85rem; }
+details pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 260px; overflow-y: auto; }
 .label { font-size: .75rem; color: #b6c8df; font-weight: 600; margin-bottom: 5px; }
 .body > :first-child { margin-top: 0; }
 .body > :last-child { margin-bottom: 0; }

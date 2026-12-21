@@ -1,7 +1,7 @@
 import asyncio
 
 from ChatMessage import ChatMessage
-from OllamaClient import OllamaClient
+from OllamaClient import EventCallback, OllamaClient
 from arithmetic_tools import TOOLS, execute_tool
 from ollama_settings import load_settings
 
@@ -44,10 +44,12 @@ FORMATUL RĂSPUNSULUI:
 """
 
 
-async def respond(client: OllamaClient, messages: list[ChatMessage]) -> str:
+async def respond(client: OllamaClient, messages: list[ChatMessage], on_event: EventCallback | None = None) -> str:
     # A model may request several tools or another calculation after seeing a result.
     for _ in range(8):
-        reply = await client.chat(messages, TOOLS)
+        if on_event:
+            await on_event({"type": "generating"})
+        reply = await client.chat(messages, TOOLS, on_event)
         messages.append(reply)
         if not reply.tool_calls:
             return reply.content
@@ -55,8 +57,12 @@ async def respond(client: OllamaClient, messages: list[ChatMessage]) -> str:
         for call in reply.tool_calls:
             name = call.function.name
             arguments = call.function.arguments
+            if on_event:
+                await on_event({"type": "tool_start", "name": name, "arguments": arguments})
             result = execute_tool(name, arguments)
             print(f"Instrument {name}({arguments}) = {result}")
+            if on_event:
+                await on_event({"type": "tool_result", "name": name, "result": result})
             messages.append(ChatMessage(role="tool", tool_name=name, content=result))
 
     raise RuntimeError("Prea multe apeluri de instrumente în aceeași conversație.")
