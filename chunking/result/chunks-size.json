@@ -1,0 +1,38 @@
+[
+  {
+    "text": "Fișă de Matematică: Ecuații și Inecuații (Gradul\n\nI și Gradul II)\n\nSinteze teoretice, tabele de semn, exemple rezolvate pas cu pas și exerciții propuse pentru\nliceu (clasa a IX-a / Bacalaureat).\n\n  1. Ecuația de gradul al II-lea\n\n   Forma generală:               ax² + bx + c = 0 , unde a, b, c ∈ ℝ și a ≠ 0.\n\n   Discriminantul (Δ):               Δ = b² − 4ac\n\n  Valoarea lui                                                            Formule de                   Descompunere în\n                            Natura rădăcinilor în ℝ\n          Δ                                                                    calcul                          factori\n                          Două rădăcini reale distincte                x₁,₂ = (−b ± √Δ) /\n       Δ > 0                                                                                             a(x − x₁)(x − x₂)\n                                        (x₁ ≠ x₂)                               (2a)\n                          O rădăcină reală dublă",
+    "page_start": 1,
+    "page_end": 1,
+    "section": null
+  },
+  {
+    "text": "(x − x₁)(x − x₂)\n                                        (x₁ ≠ x₂)                               (2a)\n                          O rădăcină reală dublă (x₁ =                   x₁ = x₂ = −b /\n       Δ = 0                                                                                                  a(x − x₁)²\n                                            x₂)                                 (2a)\n                          Nu există rădăcini reale (x₁,₂\n       Δ < 0                                                           Nu are soluții în ℝ          Nu se descompune în ℝ\n                                        ∈ ℂ \\ ℝ)\n\n\n   Relațiile lui Viète (pentru Δ ≥ 0):\n    • Suma rădăcinilor: S = x₁ + x₂ = −b / a\n    • Produsul rădăcinilor: P = x₁ · x₂ = c / a\n    •\n       Formarea ecuației cunoscând S și P:                            x² − Sx + P = 0\n\nExemplu rezolvat — Ecuație de gradul al II-lea:\n\n   Rezolvați în ℝ ecuația: 2x² − 5x + 2 = 0\n   1. Identifcăm coefcienții: a = 2, b = −5, c = 2.",
+    "page_start": 1,
+    "page_end": 1,
+    "section": null
+  },
+  {
+    "text": "0\n\nExemplu rezolvat — Ecuație de gradul al II-lea:\n\n   Rezolvați în ℝ ecuația: 2x² − 5x + 2 = 0\n   1. Identifcăm coefcienții: a = 2, b = −5, c = 2.\n   2. Calculăm discriminantul: Δ = (−5)² − 4 · 2 · 2 = 25 − 16 = 9 > 0 (√Δ = 3).\n   3. Afăm soluțiile: x₁ = (5 − 3) / 4 = 2 / 4 = 1/2;   x₂ = (5 + 3) / 4 = 8 / 4 = 2.\n   Soluție: S = {1/2, 2}.\n\n  2. Semnul funcției și inecuația de gradul I\n\n   Pentru funcția f(x) = ax + b (a ≠ 0), rădăcina este x₀ = −b / a.\nx                    −∞                x₀ = −b / a          +∞\n\nf(x) = ax + b       Semn contrar lui a          0            Semnul lui a\n3. Semnul funcției și inecuația de gradul al II-lea\n\nPentru a rezolva o inecuație de tipul ax² + bx + c > 0 (sau ≥, <, ≤), parcurgem 3 pași:\nafăm rădăcinile ecuației asociate, întocmim tabelul de semn și alegem intervalele\ncorespunzătoare semnului cerut.\n\n   Cazul discriminantului                          Tabelul de semn pentru f(x) = ax² + bx + c\n\n                                             Pe (−∞,",
+    "page_start": 1,
+    "page_end": 3,
+    "section": null
+  },
+  {
+    "text": ".\n\n   Cazul discriminantului                          Tabelul de semn pentru f(x) = ax² + bx + c\n\n                                             Pe (−∞, x₁) ∪ (x₂, +∞): semnul lui a (în afara rădăcinilor)\n          Δ > 0 (x₁ < x₂)\n                                                     Pe (x₁, x₂): semn contrar lui a (între rădăcini)\n\n          Δ = 0 (x₁ = x₂)                                Pe ℝ \\ {x₁}: semnul lui a;   în x = x₁: 0\n\n               Δ < 0                          Pe tot ℝ: semnul lui a (funcția nu se anulează niciodată)\n\nExemplu rezolvat — Inecuație de gradul al II-lea:\n\n  Rezolvați în ℝ inecuația: x² − 3x − 4 ≤ 0\n  1. Rezolvăm ecuația asociată x² − 3x − 4 = 0: Δ = 9 + 16 = 25 ⇒ x₁ = −1, x₂ = 4.\n  2. Coefcientul lui x² este a = 1 > 0. Conform tabelului, între rădăcini expresia are\n  semn contrar lui a (deci este negativă).\n  3. Deoarece semnul este ≤ 0, includem și capetele intervalului.\n  Soluție: x ∈ [−1, 4].\n\nExemplu rezolvat — Inecuație fracționară (raport):\n\n  Rezolvați",
+    "page_start": 3,
+    "page_end": 3,
+    "section": null
+  },
+  {
+    "text": "Deoarece semnul este ≤ 0, includem și capetele intervalului.\n  Soluție: x ∈ [−1, 4].\n\nExemplu rezolvat — Inecuație fracționară (raport):\n\n  Rezolvați în ℝ inecuația: (x − 2) / (x + 3) > 0\n  1. Condiție de existență: x + 3 ≠ 0 ⇒ x ≠ −3.\n  2. Rădăcinile: numărătorul dă x = 2, numitorul dă x = −3.\n  3. Facem tabelul de semn pentru fecare factor (x − 2 și x + 3) și înmulțim semnele pe\n  intervalele (−∞, −3), (−3, 2) și (2, +∞):\n  • Pe (−∞, −3): (−) / (−) = (+)\n  • Pe (−3, 2): (−) / (+) = (−)\n  • Pe (2, +∞): (+) / (+) = (+)\n  Soluție: x ∈ (−∞, −3) ∪ (2, +∞).\n\n  4. Exerciții propuse spre rezolvare\n\n    NIVEL DE BAZĂ\n   1. Rezolvați în ℝ ecuațiile:   a) x² − 7x + 10 = 0    b) 3x² + 5x − 2 = 0    c) 4x² −\n      12x + 9 = 0\n   2. Rezolvați în ℝ inecuațiile de gradul I:   a) 3x − 7 > 2x + 1    b) −2x + 5 ≤ 11\n   3. Rezolvați în ℝ inecuațiile de gradul II:   a) x² − 5x + 6 < 0    b) x² − 9 ≥ 0    c) −x²\n      + 4x − 3 > 0\nNIVEL MEDIU / BACALAUREAT\n1. Fie x₁, x₂ soluțiile ecuației x² − 4x + 1 =",
+    "page_start": 3,
+    "page_end": 4,
+    "section": null
+  },
+  {
+    "text": "gradul II:   a) x² − 5x + 6 < 0    b) x² − 9 ≥ 0    c) −x²\n      + 4x − 3 > 0\nNIVEL MEDIU / BACALAUREAT\n1. Fie x₁, x₂ soluțiile ecuației x² − 4x + 1 = 0. Calculați x₁² + x₂² și 1/x₁ + 1/x₂ fără a\n   rezolva ecuația.\n2. Rezolvați în ℝ inecuația fracționară: (2x + 1) / (x − 4) ≤ 1 (Indicație: treceți 1 în\n   membrul stâng și aduceți la același numitor).\n3. Determinați valorile parametrului real m pentru care ecuația x² − mx + 4 = 0 are\n   două soluții reale distincte.\n\n\nRăspunsuri rapide: 1a) {2, 5}; 1b) {−2, 1/3}; 1c) {3/2}; 2a) (8, +∞); 2b) [−3, +∞);\n3a) (2, 3); 3b) (−∞, −3] ∪ [3, +∞); 3c) (1, 3); 4) 14 și 4; 5) [−5, 4); 6) m ∈ (−∞, −4) ∪\n(4, +∞).",
+    "page_start": 3,
+    "page_end": 4,
+    "section": null
+  }
+]

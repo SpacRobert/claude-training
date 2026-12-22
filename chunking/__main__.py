@@ -11,7 +11,7 @@ def main():
     default_pdf = Path(__file__).resolve().parent.parent / "ecuatii_si_inecuatii_matematica.pdf"
     parser.add_argument("pdf", type=Path, nargs="?", default=default_pdf,
                         help="PDF path (defaults to the project PDF)")
-    parser.add_argument("--method", choices=["size", "structure"], default="size")
+    parser.add_argument("--method", choices=["size", "structure"], default="structure")
     parser.add_argument("--size", type=int, default=1000, help="Maximum characters per chunk")
     parser.add_argument("--overlap", type=int, default=150, help="Overlapping characters")
     parser.add_argument("--output", type=Path, help="Override the default JSON output path")

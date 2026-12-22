@@ -37,3 +37,12 @@ from the project root by default.
 
 Each chunk includes text, page numbers and an optional section heading.
 Scanned PDFs need OCR before chunking. Heading detection is heuristic.
+
+## Embeddings
+
+Pull an embedding model in Ollama with `ollama pull nomic-embed-text`.
+Generate size based chunks with `python -m chunking --method size`, then run
+`python -m embeddings`. Vectors are saved to `embeddings/result/embeddings.json`.
+
+Use `--input chunking/result/chunks-structure.json` for structure based chunks.
+The `--model`, `--output` and `--batch-size` options can also be changed.
