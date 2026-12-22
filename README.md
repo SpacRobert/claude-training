@@ -18,3 +18,22 @@ python web_chat.py
 ```
 
 Open http://127.0.0.1:8000 in your browser.
+
+## PDF chunking
+
+Install the chunking dependency with `python -m pip install -r requirements-chunking.txt`.
+
+- **Size based** splits extracted text by character count with configurable overlap.
+- **Structure based** groups text under headings detected from font sizes, then
+  splits long sections to fit the size limit.
+
+```bash
+python -m chunking document.pdf --method size --size 1000 --overlap 150
+python -m chunking document.pdf --method structure --output chunks.json
+```
+
+Running `python -m chunking` uses `ecuatii_si_inecuatii_matematica.pdf`
+from the project root by default.
+
+Each chunk includes text, page numbers and an optional section heading.
+Scanned PDFs need OCR before chunking. Heading detection is heuristic.
