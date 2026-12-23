@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from urllib.error import URLError
 
-from embeddings import EmbeddingService
+from app.embeddings import EmbeddingService
 
 
 def main():
@@ -15,7 +15,7 @@ def main():
     parser.add_argument("--batch-size", type=int, default=16)
     args = parser.parse_args()
     if not args.input.exists():
-        parser.error(f"Missing input: {args.input}. Run python -m chunking --method size first.")
+        parser.error(f"Missing input: {args.input}. Run python -m app.chunking first.")
     chunks = json.loads(args.input.read_text(encoding="utf-8"))
     try:
         service = EmbeddingService(model=args.model)

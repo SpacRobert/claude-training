@@ -3,8 +3,8 @@ from collections.abc import Awaitable, Callable
 
 import httpx
 
-from ChatMessage import ChatMessage
-from ollama_settings import Settings
+from app.dtos.chat import ChatMessage
+from app.ollama_settings import Settings
 
 EventCallback = Callable[[dict], Awaitable[None]]
 

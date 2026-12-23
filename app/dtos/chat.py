@@ -19,3 +19,8 @@ class ChatMessage(BaseModel):
     tool_calls: list[ToolCall] | None = None
     tool_name: str | None = None
     thinking: str | None = None
+
+
+class ChatRequest(BaseModel):
+    message: str
+    history: list[ChatMessage] = []

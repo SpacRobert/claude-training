@@ -3,9 +3,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from .service import IngestionService
+from app.controllers.ingestion_controller import handle_ingest
 
-MAX_BYTES = 20 * 1024 * 1024
 PAGE = Path(__file__).with_name("upload.html")
 
 
@@ -31,32 +30,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         url = urlsplit(self.path)
-        if url.path != "/ingest":
+        if url.path == "/ingest":
+            handle_ingest(self, url)
+        else:
             self.send_error(404)
-            return
-        try:
-            length = int(self.headers.get("Content-Length", "0"))
-            if not 0 < length <= MAX_BYTES:
-                self.send_json(413, {"error": "PDF-ul trebuie să aibă cel mult 20 MB."})
-                return
-            filename = parse_qs(url.query).get("filename", ["document.pdf"])[0]
-            pdf = self.rfile.read(length)
-            if len(pdf) != length:
-                raise ValueError("Upload incomplet.")
-            result = IngestionService().ingest_pdf(pdf, filename)
-        except ValueError as exc:
-            self.send_json(400, {"error": str(exc)})
-            return
-        except Exception as exc:
-            print(f"[Ingestion] Eroare: {exc}", flush=True)
-            self.send_json(502, {"error": str(exc)})
-            return
-        self.send_json(200, {
-            "id": result["id"],
-            "chunks": len(result["chunks"]),
-            "dimension": result["dimension"],
-            "model": result["model"],
-        })
 
 
 def main() -> None:

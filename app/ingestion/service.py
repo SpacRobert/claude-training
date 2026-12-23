@@ -4,9 +4,9 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from uuid import uuid4
 
-from chunking import ChunkingService
-from embeddings import EmbeddingService
-from vector_store import VectorStore
+from app.chunking import ChunkingService
+from app.embeddings import EmbeddingService
+from app.vector_store import VectorStore
 
 
 class IngestionService:

@@ -3,12 +3,12 @@ import json
 from dataclasses import asdict
 from pathlib import Path
 
-from chunking import ChunkingService
+from app.chunking import ChunkingService
 
 
 def main():
     parser = argparse.ArgumentParser(description="Split PDF text into RAG chunks.")
-    default_pdf = Path(__file__).resolve().parent.parent / "ecuatii_si_inecuatii_matematica.pdf"
+    default_pdf = Path(__file__).resolve().parents[2] / "test" / "ecuatii_si_inecuatii_matematica.pdf"
     parser.add_argument("pdf", type=Path, nargs="?", default=default_pdf,
                         help="PDF path (defaults to the project PDF)")
     parser.add_argument("--method", choices=["size", "structure"], default="structure")

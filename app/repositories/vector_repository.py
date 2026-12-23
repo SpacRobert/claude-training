@@ -4,11 +4,11 @@ from uuid import UUID
 
 import psycopg
 
-SCHEMA = Path(__file__).with_name("schema.sql")
+SCHEMA = Path(__file__).resolve().parent.parent / "vector_store" / "schema.sql"
 DIMENSION = 768
 
 
-class VectorStore:
+class VectorRepository:
     def __init__(self, dsn: str | None = None):
         self.dsn = dsn or os.getenv(
             "DATABASE_URL", "postgresql://rag:local_rag@localhost:5433/rag"

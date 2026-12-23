@@ -1,9 +1,9 @@
 import asyncio
 
-from ChatMessage import ChatMessage
-from OllamaClient import EventCallback, OllamaClient
-from arithmetic_tools import TOOLS, execute_tool
-from ollama_settings import load_settings
+from app.dtos.chat import ChatMessage
+from app.OllamaClient import EventCallback, OllamaClient
+from app.arithmetic_tools import TOOLS, execute_tool
+from app.ollama_settings import load_settings
 
 SYSTEM_PROMPT = r"""
 Ești un tutor de matematică.
