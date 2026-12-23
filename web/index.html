@@ -23,8 +23,13 @@
   <main>
     <header>
       <div><h1>Tutor de matematică 🇷🇴</h1><p>Conversație cu Ollama</p></div>
-      <button id="reset" type="button">Conversație nouă</button>
+      <div>
+        <button id="upload-button" type="button">Încarcă PDF</button>
+        <input id="pdf-file" type="file" accept=".pdf,application/pdf" hidden>
+        <button id="reset" type="button">Conversație nouă</button>
+      </div>
     </header>
+    <p id="upload-status" role="status"></p>
     <section id="chat" aria-live="polite">
       <div class="welcome">Scrie un exercițiu pentru a începe.</div>
     </section>

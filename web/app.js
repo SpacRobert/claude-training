@@ -6,6 +6,35 @@ const reset = document.querySelector('#reset');
 let history = [];
 let busy = false;
 
+const uploadButton = document.querySelector('#upload-button');
+const pdfFile = document.querySelector('#pdf-file');
+const uploadStatus = document.querySelector('#upload-status');
+uploadButton.addEventListener('click', () => pdfFile.click());
+pdfFile.addEventListener('change', async () => {
+  const file = pdfFile.files[0];
+  if (!file) return;
+  if (file.size > 20 * 1024 * 1024) {
+    uploadStatus.textContent = 'PDF-ul trebuie să aibă cel mult 20 MB.';
+    pdfFile.value = '';
+    return;
+  }
+  uploadButton.disabled = true;
+  uploadStatus.textContent = 'Se procesează PDF-ul…';
+  try {
+    const response = await fetch('/ingest?filename=' + encodeURIComponent(file.name), {
+      method: 'POST', headers: { 'Content-Type': 'application/pdf' }, body: file
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error);
+    uploadStatus.textContent = 'PDF procesat · ' + result.chunks + ' chunkuri · ID ' + result.id;
+  } catch (error) {
+    uploadStatus.textContent = 'Eroare upload: ' + error.message;
+  } finally {
+    uploadButton.disabled = false;
+    pdfFile.value = '';
+  }
+});
+
 if (!window.MathJax?.typesetPromise) {
   const notice = document.createElement('p');
   notice.className = 'renderer-notice';

@@ -46,3 +46,14 @@ Generate size based chunks with `python -m chunking --method size`, then run
 
 Use `--input chunking/result/chunks-structure.json` for structure based chunks.
 The `--model`, `--output` and `--batch-size` options can also be changed.
+
+## PDF ingestion
+
+Start Ollama with `nomic-embed-text` available, then run `python -m ingestion`.
+Open http://127.0.0.1:8001 and upload a PDF (up to 20 MB).
+The service performs structure based chunking and generates embeddings.
+Chunk text and vectors are printed in the terminal and saved under
+`ingestion/result/` as JSON.
+
+The Python entry point is `IngestionService.ingest_pdf(pdf_bytes, filename)`.
+The HTTP endpoint accepts PDF bytes at `POST /ingest?filename=document.pdf`.

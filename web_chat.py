@@ -2,8 +2,11 @@ import asyncio
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 from ChatMessage import ChatMessage
+from ingestion.service import IngestionService
+from ingestion.server import MAX_BYTES
 from OllamaClient import OllamaClient
 from main import SYSTEM_PROMPT, respond
 from ollama_settings import load_settings
@@ -40,6 +43,28 @@ class Handler(BaseHTTPRequestHandler):
         self.send_data(200, (WEB / filename).read_bytes(), content_type)
 
     def do_POST(self) -> None:
+        url = urlsplit(self.path)
+        if url.path == "/ingest":
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                if not 0 < length <= MAX_BYTES:
+                    self.send_json(413, {"error": "PDF-ul trebuie să aibă cel mult 20 MB."})
+                    return
+                filename = parse_qs(url.query).get("filename", ["document.pdf"])[0]
+                pdf = self.rfile.read(length)
+                if len(pdf) != length:
+                    raise ValueError("Upload incomplet.")
+                result = IngestionService().ingest_pdf(pdf, filename)
+                self.send_json(200, {
+                    "id": result["id"], "chunks": len(result["chunks"]),
+                    "dimension": result["dimension"], "model": result["model"],
+                })
+            except ValueError as exc:
+                self.send_json(400, {"error": str(exc)})
+            except Exception as exc:
+                print(f"[Ingestion] Eroare: {exc}", flush=True)
+                self.send_json(502, {"error": str(exc)})
+            return
         if self.path != "/chat":
             self.send_error(404)
             return

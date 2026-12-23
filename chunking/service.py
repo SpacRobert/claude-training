@@ -26,7 +26,7 @@ class ChunkingService:
         self.overlap = overlap
 
     def chunk_pdf(
-        self, path: str | Path, method: Literal["size", "structure"] = "size"
+        self, path: str | Path, method: Literal["size", "structure"] = "structure"
     ) -> list[Chunk]:
         with pymupdf.open(path) as document:
             if method == "size":
