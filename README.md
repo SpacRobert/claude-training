@@ -57,3 +57,22 @@ Chunk text and vectors are printed in the terminal and saved under
 
 The Python entry point is `IngestionService.ingest_pdf(pdf_bytes, filename)`.
 The HTTP endpoint accepts PDF bytes at `POST /ingest?filename=document.pdf`.
+
+## PostgreSQL vector store
+
+Start the local pgvector database and initialize the schema:
+
+```bash
+docker compose up -d
+python -m pip install -r requirements-vector-store.txt
+python -m vector_store
+```
+
+Then start `python web_chat.py` and upload a PDF. Ingestion saves the document
+and its 768-dimensional vectors in PostgreSQL and keeps a JSON copy.
+The default connection is `postgresql://rag:local_rag@localhost:5433/rag`.
+Set `DATABASE_URL` to use another database. The schema expects
+`nomic-embed-text` vectors of dimension 768.
+
+The `VectorStore` service also exposes `search` for cosine similarity and
+`delete_document` for removing a document and its chunks.
