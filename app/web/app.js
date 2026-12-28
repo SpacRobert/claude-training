@@ -168,6 +168,8 @@ form.addEventListener('submit', async event => {
         progress.hidden = false;
         activity.textContent += item.text;
         status.textContent = 'Ollama procesează…';
+      } else if (item.type === 'retrieving') {
+        status.textContent = 'Se caută fragmente în documente…';
       } else if (item.type === 'content') {
         text += item.text;
         draft.textContent = text;
@@ -186,6 +188,19 @@ form.addEventListener('submit', async event => {
         status.textContent = 'Ollama';
         draft.classList.remove('live-draft');
         await renderMarkdown(draft, item.answer);
+        if (item.sources?.length) {
+          const sources = document.createElement('details');
+          const title = document.createElement('summary');
+          title.textContent = 'Surse din documente';
+          const list = document.createElement('ol');
+          for (const source of item.sources) {
+            const row = document.createElement('li');
+            row.textContent = source.filename + ' · pagini ' + source.page_start + '–' + source.page_end;
+            list.append(row);
+          }
+          sources.append(title, list);
+          live.append(sources);
+        }
         const source = document.createElement('details');
         const summary = document.createElement('summary');
         summary.textContent = 'Vezi textul original';

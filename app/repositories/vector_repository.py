@@ -18,6 +18,10 @@ class VectorRepository:
         with psycopg.connect(self.dsn) as connection:
             connection.execute(SCHEMA.read_text(encoding="utf-8"))
 
+    def clear_documents(self) -> None:
+        with psycopg.connect(self.dsn) as connection:
+            connection.execute("DELETE FROM documents")
+
     def save_document(self, document: dict) -> None:
         chunks = document["chunks"]
         if not chunks or any(len(c["embedding"]) != DIMENSION for c in chunks):

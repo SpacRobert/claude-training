@@ -77,6 +77,16 @@ Set `DATABASE_URL` to use another database. The schema expects
 The `VectorStore` service also exposes `search` for cosine similarity and
 `delete_document` for removing a document and its chunks.
 
+Starting `python -m app.web_chat` clears the documents and their chunks from
+the configured database. Uploads remain available until the next web app start.
+JSON copies under `app/ingestion/result/` are retained.
+
+## RAG chat
+
+The chat uses `app/rag/` to embed each question, retrieve up to five chunks
+from PostgreSQL and pass them to the LLM as context. Retrieved document names
+and pages appear under the response in the web chat.
+
 ## Project layout
 
 - app/controllers/ handles HTTP routes for chat and ingestion.

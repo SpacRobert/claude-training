@@ -8,6 +8,9 @@ class VectorStore:
     def initialize(self) -> None:
         self.repository.initialize()
 
+    def clear_documents(self) -> None:
+        self.repository.clear_documents()
+
     def save_document(self, document: dict) -> None:
         self.repository.save_document(document)
 

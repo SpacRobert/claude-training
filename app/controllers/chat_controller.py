@@ -1,9 +1,9 @@
 import asyncio
 import json
 
-from app.dtos.chat import ChatMessage, ChatRequest
+from app.dtos.chat import ChatRequest
 from app.OllamaClient import OllamaClient
-from app.main import SYSTEM_PROMPT, respond
+from app.rag import RagService
 from app.ollama_settings import load_settings
 
 
@@ -18,11 +18,6 @@ def handle_chat(self):
         if not message.strip():
             raise ValueError("Mesajul este gol.")
         history = request.history
-        messages = [
-            ChatMessage(role="system", content=SYSTEM_PROMPT),
-            *history,
-            ChatMessage(role="user", content=message),
-        ]
     except (ValueError, KeyError, TypeError) as exc:
         self.send_json(400, {"error": str(exc)})
         return
@@ -38,11 +33,14 @@ def handle_chat(self):
         self.send_event(event)
 
     try:
-        answer = asyncio.run(respond(OllamaClient(load_settings()), messages, emit))
+        answer, history, sources = asyncio.run(
+            RagService().answer(OllamaClient(load_settings()), history, message, emit)
+        )
         self.send_event({
             "type": "done",
             "answer": answer,
-            "history": [item.model_dump(exclude_none=True) for item in messages[1:]],
+            "history": [item.model_dump(exclude_none=True) for item in history],
+            "sources": sources,
         })
     except (BrokenPipeError, ConnectionResetError):
         return
