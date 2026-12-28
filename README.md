@@ -19,6 +19,16 @@ python -m app.web_chat
 
 Open http://127.0.0.1:8000 in your browser.
 
+## Model thinking
+
+Chat requests enable Ollama's `think` option by default. When the model supplies
+thinking text, the chat shows it under `Gândire model`.
+
+Set `OLLAMA_THINK=false` to disable it or `OLLAMA_THINK=default` to use the
+model's default. Models supporting named levels also accept `low`, `medium`
+or `high`. The chat request timeout defaults to 180 seconds and can be changed
+with `OLLAMA_TIMEOUT_SECONDS`.
+
 ## PDF chunking
 
 Install the chunking dependency with `python -m pip install -r requirements-chunking.txt`.

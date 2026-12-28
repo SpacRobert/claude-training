@@ -25,6 +25,8 @@ class OllamaClient:
             "stream": True,
             "options": {"temperature": 0.3},
         }
+        if self._settings.ollama_think is not None:
+            payload["think"] = self._settings.ollama_think
         content = []
         thinking = []
         tool_calls = []

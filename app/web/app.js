@@ -143,9 +143,15 @@ form.addEventListener('submit', async event => {
   heading.textContent = 'Activitate';
   const activity = document.createElement('pre');
   progress.append(heading, activity);
+  const thinkingPanel = document.createElement('details');
+  thinkingPanel.hidden = true;
+  const thinkingTitle = document.createElement('summary');
+  thinkingTitle.textContent = 'Gândire model';
+  const thinkingText = document.createElement('pre');
+  thinkingPanel.append(thinkingTitle, thinkingText);
   const draft = document.createElement('div');
   draft.className = 'body live-draft';
-  live.append(status, progress, draft);
+  live.append(status, thinkingPanel, progress, draft);
   chat.append(live);
   let finished = false;
   let text = '';
@@ -165,8 +171,8 @@ form.addEventListener('submit', async event => {
         text = '';
         draft.textContent = '';
       } else if (item.type === 'thinking') {
-        progress.hidden = false;
-        activity.textContent += item.text;
+        thinkingPanel.hidden = false;
+        thinkingText.textContent += item.text;
         status.textContent = 'Ollama procesează…';
       } else if (item.type === 'retrieving') {
         status.textContent = 'Se caută fragmente în documente…';
