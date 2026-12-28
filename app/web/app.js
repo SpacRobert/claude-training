@@ -170,6 +170,20 @@ form.addEventListener('submit', async event => {
         status.textContent = 'Ollama procesează…';
       } else if (item.type === 'retrieving') {
         status.textContent = 'Se caută fragmente în documente…';
+      } else if (item.type === 'retrieval_results') {
+        const details = document.createElement('details');
+        const title = document.createElement('summary');
+        title.textContent = 'Rezultate căutare · prag ' + item.max_distance;
+        const list = document.createElement('ol');
+        for (const candidate of item.candidates) {
+          const row = document.createElement('li');
+          row.textContent = candidate.filename + ' · ' + (candidate.section || 'Fără secțiune')
+            + ' · distanță ' + candidate.distance.toFixed(4)
+            + (candidate.accepted ? ' · inclus' : ' · filtrat');
+          list.append(row);
+        }
+        details.append(title, list);
+        live.append(details);
       } else if (item.type === 'content') {
         text += item.text;
         draft.textContent = text;

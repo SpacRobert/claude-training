@@ -1,3 +1,5 @@
+import os
+
 from app.dtos.chat import ChatMessage
 from app.embeddings import EmbeddingService
 from app.main import SYSTEM_PROMPT, respond
@@ -6,12 +8,22 @@ from app.vector_store import VectorStore
 
 
 class RagService:
-    def __init__(self, limit: int = 5):
+    def __init__(self, limit: int = 5, max_distance: float | None = None):
         self.embeddings = EmbeddingService()
         self.store = VectorStore()
         self.limit = limit
+        self.max_distance = (
+            float(os.getenv("RAG_MAX_DISTANCE", "0.41"))
+            if max_distance is None else max_distance
+        )
+        if limit < 1 or not 0 <= self.max_distance <= 2:
+            raise ValueError("Invalid retrieval limit or cosine distance threshold")
 
     def retrieve(self, question: str) -> list[dict]:
+        candidates = self.retrieve_candidates(question)
+        return [source for source in candidates if source["distance"] <= self.max_distance]
+
+    def retrieve_candidates(self, question: str) -> list[dict]:
         vector = self.embeddings.embed_query(question)
         return self.store.search(vector, model=self.embeddings.model, limit=self.limit)
 
@@ -29,7 +41,31 @@ class RagService:
     ) -> tuple[str, list[ChatMessage], list[dict]]:
         if on_event:
             await on_event({"type": "retrieving"})
-        sources = self.retrieve(question)
+        candidates = self.retrieve(question)
+        sources = [source for source in candidates if source["distance"] <= self.max_distance]
+        diagnostics = [
+            {
+                "filename": source["filename"],
+                "section": source["section"],
+                "page_start": source["page_start"],
+                "page_end": source["page_end"],
+                "distance": source["distance"],
+                "accepted": source["distance"] <= self.max_distance,
+            }
+            for source in candidates
+        ]
+        for item in diagnostics:
+            print(
+                f"[Retrieval] {item['filename']} | {item['section']} | "
+                f"distance={item['distance']:.4f} | accepted={item['accepted']}",
+                flush=True,
+            )
+        if on_event:
+            await on_event({
+                "type": "retrieval_results",
+                "candidates": diagnostics,
+                "max_distance": self.max_distance,
+            })
         context = self.build_context(sources)
         instructions = (
             "\nFolosește fragmentele de mai jos dacă sunt relevante. "
@@ -58,4 +94,3 @@ class RagService:
         ]
         return answer, messages[1:], public_sources
 
-#sa ii dau la chat ce se salveaza in vectorul db apoi sa vad la query retrival daca pune in system prompt ce trebuie

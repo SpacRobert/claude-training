@@ -87,6 +87,10 @@ The chat uses `app/rag/` to embed each question, retrieve up to five chunks
 from PostgreSQL and pass them to the LLM as context. Retrieved document names
 and pages appear under the response in the web chat.
 
+Retrieval considers up to five chunks and filters by cosine distance. The
+default maximum distance is 0.41. Set `RAG_MAX_DISTANCE` to adjust it.
+The chat shows each candidate's distance and whether it was included.
+
 ## Project layout
 
 - app/controllers/ handles HTTP routes for chat and ingestion.
