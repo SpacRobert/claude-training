@@ -11,14 +11,9 @@ def add_numbers(a: float, b: float) -> float:
     return a + b
 
 
-def multiply_numbers(a: float, b: float) -> float:
-    return a * b
-
-
-# Only these functions can be called by the model.
+# Local tools. Multiplication and division are provided by the MCP server.
 FUNCTIONS = {
     "add_numbers": add_numbers,
-    "multiply_numbers": multiply_numbers,
 }
 
 TOOLS = [
@@ -32,7 +27,6 @@ TOOLS = [
     }
     for name, description in [
         ("add_numbers", "Adună două numere."),
-        ("multiply_numbers", "Înmulțește două numere."),
     ]
 ]
 

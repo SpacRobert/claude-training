@@ -3,6 +3,7 @@ import asyncio
 from app.dtos.chat import ChatMessage
 from app.OllamaClient import EventCallback, OllamaClient
 from app.arithmetic_tools import TOOLS, execute_tool
+from app.mcp_client import MathMcpClient
 from app.ollama_settings import load_settings
 
 SYSTEM_PROMPT = r"""
@@ -16,6 +17,7 @@ REGULI GENERALE:
    refuză politicos și explică faptul că ești un tutor specializat în matematică.
 4. Nu încerca să răspunzi la întrebări care nu țin de matematică, chiar dacă
    răspunsul pare simplu.
+5. Folosește rezultatele instrumentelor disponibile pentru calcule.
 
 REZOLVAREA EXERCIȚIILOR:
 1. Analizează atent problema înainte de a răspunde.
@@ -27,7 +29,7 @@ REZOLVAREA EXERCIȚIILOR:
 7. Dacă problema este incompletă sau ambiguă, cere clarificări.
 
 FOLOSIREA INSTRUMENTELOR:
-1. Folosește instrumentele disponibile pentru operații de adunare și înmulțire
+1. Folosește rezultatele instrumentelor pentru adunare, înmulțire și împărțire
    atunci când sunt necesare.
 2. Nu inventa rezultatele operațiilor efectuate prin instrumente.
 
@@ -43,27 +45,49 @@ FORMATUL RĂSPUNSULUI:
    pentru formule. Exemplu de text: „Fie $p$ un număr prim impar.”
 """
 
+# Prompt scurt pentru etapa în care modelul selectează instrumentele.
+TOOL_SELECTION_PROMPT = (
+    "Folosește instrumentele pentru fiecare calcul. "
+    "Solicită apelurile instrumentelor disponibile."
+)
+
 
 async def respond(client: OllamaClient, messages: list[ChatMessage], on_event: EventCallback | None = None) -> str:
-    # A model may request several tools or another calculation after seeing a result.
-    for _ in range(8):
-        if on_event:
-            await on_event({"type": "generating"})
-        reply = await client.chat(messages, TOOLS, on_event)
-        messages.append(reply)
-        if not reply.tool_calls:
-            return reply.content
+    async with MathMcpClient.connect() as mcp:
+        remote_tools = await mcp.tools()
+        remote_names = {tool["function"]["name"] for tool in remote_tools}
+        tools = [*TOOLS, *remote_tools]
+        # A model may request several tools or another calculation after seeing a result.
+        for _ in range(8):
+            # Selectăm instrumentele separat, cu un prompt scurt.
+            routing_messages = [
+                ChatMessage(role="system", content=TOOL_SELECTION_PROMPT),
+                *messages[1:],
+            ]
+            reply = await client.chat(routing_messages, tools)
+            if not reply.tool_calls:
+                # Răspunsul final folosește promptul tutorului și contextul RAG.
+                if on_event:
+                    await on_event({"type": "generating"})
+                final = await client.chat(messages, [], on_event)
+                messages.append(final)
+                return final.content
 
-        for call in reply.tool_calls:
-            name = call.function.name
-            arguments = call.function.arguments
-            if on_event:
-                await on_event({"type": "tool_start", "name": name, "arguments": arguments})
-            result = execute_tool(name, arguments)
-            print(f"Instrument {name}({arguments}) = {result}")
-            if on_event:
-                await on_event({"type": "tool_result", "name": name, "result": result})
-            messages.append(ChatMessage(role="tool", tool_name=name, content=result))
+            messages.append(reply)
+
+            for call in reply.tool_calls:
+                name = call.function.name
+                arguments = call.function.arguments
+                if on_event:
+                    await on_event({"type": "tool_start", "name": name, "arguments": arguments})
+                if name in remote_names:
+                    result = await mcp.call(name, arguments)
+                else:
+                    result = execute_tool(name, arguments)
+                print(f"Instrument {name}({arguments}) = {result}")
+                if on_event:
+                    await on_event({"type": "tool_result", "name": name, "result": result})
+                messages.append(ChatMessage(role="tool", tool_name=name, content=result))
 
     raise RuntimeError("Prea multe apeluri de instrumente în aceeași conversație.")
 

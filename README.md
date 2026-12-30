@@ -19,6 +19,17 @@ python -m app.web_chat
 
 Open http://127.0.0.1:8000 in your browser.
 
+## MCP math server
+
+Install the SDK with `python -m pip install -r requirements-mcp.txt`.
+The app starts `app-be-mcp/server.py` as a subprocess and communicates over
+stdio. The server provides `multiply_numbers` and `divide_numbers`.
+Addition remains a local tool in `app/arithmetic_tools.py`.
+
+The client in `app/mcp_client/` lists the MCP tools for Ollama and forwards
+tool calls to the server. No separate server startup is needed when running
+`python -m app.web_chat`.
+
 ## Model thinking
 
 Chat requests enable Ollama's `think` option by default. When the model supplies
